@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>戏韵流芳 · 戏曲词语练习卡（均衡版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f1eadc;
+            font-family: 'Segoe UI', '微软雅黑', '楷体', '宋体', serif;
+            padding: 24px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            max-width: 880px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 48px 36px 48px 36px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            border: 1px solid #e5d2b0;
+        }
+
+        .card-header {
+            background: #832e1e;
+            padding: 24px 20px 18px;
+            text-align: center;
+            color: #fff1dc;
+            border-bottom: 5px solid #e6b422;
+        }
+
+        .card-header h1 {
+            font-size: 1.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .subhead {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            opacity: 0.85;
+        }
+
+        .score-panel {
+            background: #fef3e5;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eeddbb;
+        }
+
+        .score-area {
+            background: #fff2e2;
+            border-radius: 40px;
+            padding: 5px 18px;
+            font-weight: bold;
+        }
+
+        .score-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #bc5a38;
+            margin: 0 4px;
+        }
+
+        .reset-btn {
+            background: #decfa8;
+            border: none;
+            font-size: 0.9rem;
+            padding: 6px 22px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3d2a19;
+        }
+
+        .reset-btn:hover {
+            background: #ccb882;
+            transform: scale(0.97);
+        }
+
+        .questions-list {
+            padding: 24px 28px 32px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .word-card {
+            background: #ffffff;
+            border-radius: 40px;
+            margin-bottom: 24px;
+            padding: 18px 24px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03), 0 0 0 1px #f3e7d4;
+        }
+
+        .word-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            color: #3f2a1c;
+        }
+
+        .badge {
+            background: #e6b42230;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #802f1d;
+            font-weight: 800;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 12px 0 10px;
+        }
+
+        .opt-btn {
+            background: #fef8f0;
+            border: 1px solid #e6d0ae;
+            border-radius: 60px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: #3b2c1e;
+            font-weight: 500;
+        }
+
+        .opt-btn:hover:not(.disabled-opt) {
+            background: #f6ebd9;
+            transform: translateY(-1px);
+            border-color: #c7aa76;
+        }
+
+        .opt-correct {
+            background: #2d6a41 !important;
+            border-color: #1f4f2f !important;
+            color: white !important;
+            box-shadow: 0 2px 6px rgba(45,106,65,0.3);
+        }
+
+        .opt-wrong {
+            background: #bc5a3c !important;
+            border-color: #943f24 !important;
+            color: white !important;
+            text-decoration: line-through;
+        }
+
+        .disabled-opt {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 8px 16px;
+            border-radius: 32px;
+            font-size: 0.85rem;
+            display: inline-block;
+            width: auto;
+        }
+
+        .feedback-correct {
+            background: #e0f3e5;
+            color: #1a5c36;
+            border-left: 4px solid #2d6a41;
+        }
+
+        .feedback-wrong {
+            background: #ffe8e0;
+            color: #b54a2c;
+            border-left: 4px solid #bc5a3c;
+        }
+
+        .complete-msg {
+            text-align: center;
+            background: #e6d5b8;
+            border-radius: 60px;
+            padding: 12px;
+            margin-top: 18px;
+            font-weight: bold;
+            color: #5c422b;
+        }
+
+        .footer {
+            background: #faf3e5;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #b68f64;
+            border-top: 1px solid #e7d5b5;
+        }
+
+        @media (max-width: 580px) {
+            .questions-list {
+                padding: 16px;
+            }
+            .word-card {
+                padding: 16px;
+            }
+            .opt-btn {
+                padding: 5px 14px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="card-header">
+        <h1>
+            <span>🎭</span> 戏曲·词语练习卡 <span>📜</span>
+        </h1>
+        <div class="subhead">戏韵流芳 · 古今对照 · 词牌归位</div>
+    </div>
+    <div class="score-panel">
+        <div class="score-area">🏆 已得词牌 · <span class="score-num" id="scoreCount">0</span> / <span id="totalCount">12</span></div>
+        <button class="reset-btn" id="resetAllBtn">🖌️ 重练戏卷</button>
+    </div>
+    <div class="questions-list" id="questionsContainer"></div>
+    <div class="footer">
+        🌟 点击选项即为作答，答对得分，答错会展示正确释义，温故知新。
+    </div>
+</div>
+
+<script>
+    // ======================= 优化后的题库 =======================
+    // 每个词语的正确答案不再固定于第二个选项，而是均匀分布在 1~4 位置
+    const QUESTION_SET = [
+        { word: "行当", correct: "戏曲角色分类，也指职业领域", options: ["戏曲角色分类，也指职业领域", "戏曲里的道具服装", "舞台上的临时配角", "一种表演程式"] },        // 正确在第1个
+        { word: "跑龙套", correct: "扮演小角色，也指做杂事", options: ["在台上快速奔跑的绝技", "戏曲里的主角配角", "扮演小角色，也指做杂事", "一种舞台调度"] },        // 正确在第3个
+        { word: "科班出身", correct: "从小接受严格专业训练，也指专业背景", options: ["科举考试中举的人", "戏曲学院毕业的演员", "世家传承的戏迷", "从小接受严格专业训练，也指专业背景"] }, // 正确在第4个
+        { word: "亮相", correct: "出场时定格造型，也指公开露面", options: ["演员亮相时的灯光效果", "出场时定格造型，也指公开露面", "戏曲的谢幕动作", "武打开场姿势"] },          // 正确在第2个
+        { word: "字正腔圆", correct: "吐字清晰、腔调圆润，形容说话或演唱标准", options: ["吐字清晰、腔调圆润，形容说话或演唱标准", "写字端正，腔调油滑", "戏曲专用唱腔技法", "表扬表演者扮相"] }, // 正确在第1个
+        { word: "有板有眼", correct: "唱腔合节奏，也比喻有条不紊", options: ["木板纹理整齐", "唱腔合节奏，也比喻有条不紊", "指戏曲中的板鼓乐器", "眼神灵动有神韵"] },        // 正确在第2个
+        { word: "花架子", correct: "中看不中用的招式，比喻表面功夫", options: ["精美的舞台支架", "戏曲里的花旦站位", "中看不中用的招式，比喻表面功夫", "一种杂技翻腾"] },    // 正确在第3个
+        { word: "行头", correct: "戏曲服装道具总称，也指装备", options: ["戏曲行家的头饰", "戏曲服装道具总称，也指装备", "走台步的姿态", "角色的头面功夫"] },              // 正确在第2个
+        { word: "粉墨登场", correct: "化妆上台演戏，也喻指登台表演或政客上台", options: ["粉色墨色搭配的妆容", "戏曲乐队开场", "化妆上台演戏，也喻指登台表演或政客上台", "演员卸妆休息"] }, // 正确在第3个
+        { word: "压轴", correct: "倒数第二个节目，也常泛指最精彩演出", options: ["最后一个节目", "倒数第二个节目，也常泛指最精彩演出", "戏曲里的关键道具", "压住轴心的动作"] },   // 正确在第2个
+        { word: "对台戏", correct: "两个戏台对着唱，比喻互相竞争或对着干", options: ["两个戏台对着唱，比喻互相竞争或对着干", "一出戏的双主角形式", "双人表演的折子戏", "互相配合的演出"] }, // 正确在第1个
+        { word: "唱白脸", correct: "扮演奸诈角色，现指严厉的一方", options: ["唱白脸谱的角儿", "扮演奸诈角色，现指严厉的一方", "唱功极好的演员", "戏曲中的丑角"] }            // 正确在第2个
+    ];
+
+    const TOTAL = QUESTION_SET.length;
+    document.getElementById('totalCount').innerText = TOTAL;
+
+    let answers = new Array(TOTAL).fill(null);
+
+    function render() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+
+        for (let i = 0; i < QUESTION_SET.length; i++) {
+            const q = QUESTION_SET[i];
+            const state = answers[i];
+            const answered = state !== null;
+            const isUserCorrect = answered ? state.isCorrect : false;
+            const userSelectedText = answered ? state.selectedText : '';
+
+            const card = document.createElement('div');
+            card.className = 'word-card';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'word-title';
+            titleDiv.innerHTML = `<span class="badge">词牌 ${i+1}</span> <strong>“${q.word}”</strong> 的正确含义是？`;
+            card.appendChild(titleDiv);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+
+            q.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = opt;
+
+                if (answered) {
+                    btn.classList.add('disabled-opt');
+                    if (opt === q.correct) {
+                        btn.classList.add('opt-correct');
+                    }
+                    if (!isUserCorrect && userSelectedText === opt && opt !== q.correct) {
+                        btn.classList.add('opt-wrong');
+                    }
+                } else {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (answers[i] !== null) return;
+                        const isCorrect = (opt === q.correct);
+                        answers[i] = {
+                            selectedText: opt,
+                            isCorrect: isCorrect
+                        };
+                        render();
+                        updateScore();
+                    });
+                }
+                optionsDiv.appendChild(btn);
+            });
+            card.appendChild(optionsDiv);
+
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            if (answered) {
+                if (isUserCorrect) {
+                    feedbackDiv.innerHTML = `✅ 解得妙！ “${q.word}”：${q.correct}`;
+                    feedbackDiv.classList.add('feedback-correct');
+                } else {
+                    feedbackDiv.innerHTML = `📖 再品戏韵 · 正确答案：${q.correct}`;
+                    feedbackDiv.classList.add('feedback-wrong');
+                }
+            } else {
+                feedbackDiv.innerHTML = `🎭 点击上方选项，解锁词牌真意`;
+                feedbackDiv.style.color = '#b37b48';
+            }
+            card.appendChild(feedbackDiv);
+            container.appendChild(card);
+        }
+    }
+
+    function updateScore() {
+        let correctCount = 0;
+        for (let i = 0; i < answers.length; i++) {
+            if (answers[i] && answers[i].isCorrect === true) correctCount++;
+        }
+        const scoreSpan = document.getElementById('scoreCount');
+        if (scoreSpan) scoreSpan.innerText = correctCount;
+
+        const container = document.getElementById('questionsContainer');
+        let existingMsg = document.querySelector('.complete-msg');
+        if (correctCount === TOTAL) {
+            if (!existingMsg) {
+                const congrats = document.createElement('div');
+                congrats.className = 'complete-msg';
+                congrats.innerText = '🎉 妙哉！十二词牌尽数归位，戏韵流芳，文脉相承！ 🎉';
+                container.appendChild(congrats);
+            }
+        } else {
+            if (existingMsg) existingMsg.remove();
+        }
+    }
+
+    function resetAll() {
+        answers = new Array(TOTAL).fill(null);
+        render();
+        updateScore();
+    }
+
+    function init() {
+        render();
+        updateScore();
+        const resetBtn = document.getElementById('resetAllBtn');
+        if (resetBtn) resetBtn.addEventListener('click', resetAll);
+    }
+
+    init();
+</script>
+</body>
+</html>
